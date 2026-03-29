@@ -65,18 +65,8 @@ Level-2 Meta-Learner
 ├── pipeline_v3.py            # V3 — Multi-config CatBoost (best standalone)
 ├── pipeline_v4.py            # V4 — Stacking + adversarial validation
 ├── pipeline_v5_stacking.py   # V5 — Final production stacking ensemble
-├── zerve_prompts.md          # Step-by-step guide for running on Zerve.ai
-├── linkedin_post.md          # Summary post
-├── documentation.html        # Detailed documentation
-├── submissions/
-│   ├── submission.csv
-│   ├── submission_v2.csv
-│   ├── submission_v3.csv
-│   ├── submission_improved.csv
-│   ├── submission_v5_best.csv
-│   ├── submission_v5_blend.csv
-│   └── submission_v5_stacked.csv
-└── all_model_preds.csv       # All model predictions for analysis
+├── CDCxZerve_Hackathon_Documentation.pdf
+└── documentation.html        # Detailed documentation
 ```
 
 ## Pipeline Evolution
