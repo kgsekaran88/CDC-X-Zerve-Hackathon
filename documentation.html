@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CDCxZerve Hackathon — Health Insurance Claim Prediction</title>
+<style>
+  @page { size: A4; margin: 20mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; color: #1a1a1a; line-height: 1.65; font-size: 11pt; padding: 40px 60px; max-width: 900px; margin: 0 auto; }
+  
+  /* Cover */
+  .cover { text-align: center; page-break-after: always; padding-top: 120px; }
+  .cover h1 { font-size: 28pt; font-weight: 700; color: #0d47a1; margin-bottom: 12px; }
+  .cover h2 { font-size: 16pt; font-weight: 400; color: #37474f; margin-bottom: 40px; }
+  .cover .meta { font-size: 11pt; color: #546e7a; line-height: 2; }
+  .cover .line { width: 80px; height: 3px; background: #0d47a1; margin: 30px auto; }
+
+  /* Headings */
+  h1 { font-size: 20pt; color: #0d47a1; margin: 36px 0 12px; border-bottom: 2px solid #0d47a1; padding-bottom: 6px; }
+  h2 { font-size: 15pt; color: #1565c0; margin: 28px 0 10px; }
+  h3 { font-size: 12pt; color: #1976d2; margin: 20px 0 8px; }
+  
+  p { margin: 8px 0; text-align: justify; }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 4px 0; }
+  
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 10pt; }
+  th { background: #0d47a1; color: #fff; padding: 8px 10px; text-align: left; font-weight: 600; }
+  td { padding: 7px 10px; border-bottom: 1px solid #e0e0e0; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  
+  /* Highlights */
+  .highlight { background: #e3f2fd; border-left: 4px solid #0d47a1; padding: 12px 16px; margin: 14px 0; border-radius: 0 4px 4px 0; }
+  .metric-box { display: inline-block; background: #0d47a1; color: #fff; padding: 6px 14px; border-radius: 4px; font-weight: 700; font-size: 12pt; margin: 4px 4px 4px 0; }
+  .warn { background: #fff3e0; border-left: 4px solid #ef6c00; padding: 12px 16px; margin: 14px 0; border-radius: 0 4px 4px 0; }
+  
+  code { background: #eceff1; padding: 2px 6px; border-radius: 3px; font-size: 10pt; font-family: 'Fira Code', 'Consolas', monospace; }
+  pre { background: #263238; color: #eeffff; padding: 14px; border-radius: 6px; font-size: 9.5pt; overflow-x: auto; margin: 12px 0; line-height: 1.5; }
+  
+  .page-break { page-break-before: always; }
+  .toc a { text-decoration: none; color: #0d47a1; }
+  .toc li { margin: 6px 0; }
+  .footer { text-align: center; color: #90a4ae; font-size: 9pt; margin-top: 40px; padding-top: 12px; border-top: 1px solid #e0e0e0; }
+</style>
+</head>
+<body>
+
+<!-- ======================== COVER ======================== -->
+<div class="cover">
+  <h1>Health Insurance Claim Prediction</h1>
+  <h2>CDCxZerve AI Hackathon</h2>
+  <div class="line"></div>
+  <div class="meta">
+    <strong>Platform:</strong> Zerve AI<br>
+    <strong>Organized by:</strong> Chennai Data Circle &times; Zerve AI<br>
+    <strong>Date:</strong> March 2026<br>
+    <strong>Metric:</strong> PR-AUC (Precision-Recall Area Under Curve)<br>
+    <strong>Final Score:</strong> 0.067129
+  </div>
+</div>
+
+<!-- ======================== TOC ======================== -->
+<h1>Table of Contents</h1>
+<ol class="toc">
+  <li><a href="#sec1">Executive Summary</a></li>
+  <li><a href="#sec2">Problem Statement &amp; Dataset Overview</a></li>
+  <li><a href="#sec3">Platform Setup — Zerve AI</a></li>
+  <li><a href="#sec4">Exploratory Data Analysis</a></li>
+  <li><a href="#sec5">Deep Signal Analysis</a></li>
+  <li><a href="#sec6">Feature Engineering Strategy</a></li>
+  <li><a href="#sec7">Model Selection &amp; Rationale</a></li>
+  <li><a href="#sec8">Pipeline Iterations &amp; Results</a></li>
+  <li><a href="#sec9">Ensemble Strategy &amp; Final Model</a></li>
+  <li><a href="#sec10">Key Learnings &amp; Insights</a></li>
+  <li><a href="#sec11">Conclusion</a></li>
+</ol>
+
+<!-- ======================== SECTION 1 ======================== -->
+<h1 id="sec1" class="page-break">1. Executive Summary</h1>
+
+<p>This document presents our end-to-end approach for the <strong>CDCxZerve AI Hackathon</strong>, a health insurance claim prediction competition organized by <strong>Chennai Data Circle</strong> in collaboration with <strong>Zerve AI</strong>. The challenge required predicting whether a health insurance policyholder would file a claim, evaluated using Precision-Recall AUC (PR-AUC) — a metric specifically designed for highly imbalanced datasets.</p>
+
+<p>Our approach progressed through systematic phases: comprehensive exploratory data analysis to understand data characteristics, deep signal analysis to identify feature importance and interactions, careful feature engineering informed by domain patterns, and iterative model development across three major pipeline versions.</p>
+
+<div class="highlight">
+  <strong>Final Result:</strong> <span class="metric-box">PR-AUC: 0.067129</span><br>
+  Achieved through a multi-configuration CatBoost ensemble with LightGBM diversity, trained on 73 engineered features with optimized blending weights.
+</div>
+
+<!-- ======================== SECTION 2 ======================== -->
+<h1 id="sec2">2. Problem Statement &amp; Dataset Overview</h1>
+
+<h2>2.1 Challenge Description</h2>
+<p>Participants were tasked with building a predictive model for health insurance claim occurrence. The real-world applicability of this problem lies in risk assessment, premium pricing, and resource planning for insurance companies. Accurate early identification of potential claimants allows proactive intervention and better portfolio management.</p>
+
+<h2>2.2 Dataset Statistics</h2>
+
+<table>
+  <tr><th>Property</th><th>Training Set</th><th>Test Set</th></tr>
+  <tr><td>Rows</td><td>476,169</td><td>119,043</td></tr>
+  <tr><td>Columns</td><td>52 (id + 50 features + target)</td><td>51 (id + 50 features)</td></tr>
+  <tr><td>File Size</td><td>~86 MB</td><td>~21 MB</td></tr>
+  <tr><td>Positive Rate (target = 1)</td><td>3.64% (17,355 cases)</td><td>N/A</td></tr>
+</table>
+
+<h2>2.3 Feature Composition</h2>
+<p>All 50 features were anonymized. Through analysis, we categorized them into three types:</p>
+
+<table>
+  <tr><th>Feature Type</th><th>Count</th><th>Examples</th></tr>
+  <tr><td>Binary (0/1)</td><td>17</td><td>feature_4, feature_5, feature_6, feature_11, ...</td></tr>
+  <tr><td>Categorical</td><td>14</td><td>feature_3, feature_7, feature_8, feature_12, ...</td></tr>
+  <tr><td>Numeric (continuous)</td><td>19</td><td>feature_1, feature_2, feature_9, feature_10, ...</td></tr>
+</table>
+
+<h2>2.4 Class Imbalance</h2>
+<p>With only <strong>3.64% positive cases</strong>, this is a severely imbalanced classification problem. Standard accuracy would be meaningless (a naive "predict all negative" model achieves 96.36% accuracy). PR-AUC was chosen as the evaluation metric precisely because it focuses on the model's ability to correctly rank and identify the rare positive class.</p>
+
+<!-- ======================== SECTION 3 ======================== -->
+<h1 id="sec3" class="page-break">3. Platform Setup — Zerve AI</h1>
+
+<h2>3.1 Why Zerve AI</h2>
+<p>Zerve AI is a modern data science platform with a canvas-based workflow that enables iterative ML development through a DAG (Directed Acyclic Graph) of interconnected code blocks. For this hackathon, Zerve provided several advantages:</p>
+<ul>
+  <li><strong>AI Agent Integration:</strong> Built-in AI assistant to help with code generation and debugging</li>
+  <li><strong>Canvas Workflow:</strong> Each analysis phase lives in its own block, enabling selective re-execution without rerunning entire pipelines</li>
+  <li><strong>Managed Compute:</strong> Scalable compute resources (Small / Medium / Large / XL) without local infrastructure concerns</li>
+  <li><strong>Collaborative Environment:</strong> Easy sharing and reproducibility of analysis</li>
+</ul>
+
+<h2>3.2 Environment Configuration</h2>
+<table>
+  <tr><th>Setting</th><th>Value</th></tr>
+  <tr><td>Compute Size</td><td>Large</td></tr>
+  <tr><td>Language</td><td>Python 3.x</td></tr>
+  <tr><td>Key Libraries</td><td>LightGBM 4.6.0, CatBoost 1.2.7, scikit-learn 1.8.0</td></tr>
+  <tr><td>Additional</td><td>pandas, numpy, scipy</td></tr>
+</table>
+
+<h2>3.3 Workflow Structure</h2>
+<p>Our Zerve canvas was organized into modular blocks following the ML pipeline:</p>
+<ol>
+  <li><strong>Setup &amp; Data Loading</strong> — Package installation, data ingestion, initial validation</li>
+  <li><strong>Exploratory Data Analysis</strong> — Statistical summaries, distributions, missing value patterns</li>
+  <li><strong>Deep Signal Analysis</strong> — Single-feature PR-AUC, pair synergies, feature importance</li>
+  <li><strong>Feature Engineering</strong> — Missing indicators, interaction features, aggregations</li>
+  <li><strong>Model Training</strong> — Multiple configurations with cross-validation</li>
+  <li><strong>Ensemble &amp; Submission</strong> — Weight optimization and final prediction generation</li>
+</ol>
+
+<!-- ======================== SECTION 4 ======================== -->
+<h1 id="sec4" class="page-break">4. Exploratory Data Analysis</h1>
+
+<h2>4.1 Missing Value Analysis</h2>
+<p>Missing values turned out to be one of the most important signals in the dataset. Several features exhibited dramatically different claim rates when missing versus when present:</p>
+
+<table>
+  <tr><th>Feature</th><th>Missing %</th><th>Claim Rate When Missing</th><th>Claim Rate When Present</th><th>Lift</th></tr>
+  <tr><td>feature_15</td><td>0.33%</td><td>40.30%</td><td>3.51%</td><td><strong>11.1×</strong></td></tr>
+  <tr><td>feature_35</td><td>0.31%</td><td>32.50%</td><td>3.53%</td><td><strong>8.9×</strong></td></tr>
+  <tr><td>feature_34</td><td>0.39%</td><td>19.10%</td><td>3.58%</td><td><strong>5.2×</strong></td></tr>
+  <tr><td>feature_31</td><td>0.29%</td><td>15.50%</td><td>3.60%</td><td><strong>4.3×</strong></td></tr>
+  <tr><td>feature_12</td><td>0.56%</td><td>11.80%</td><td>3.59%</td><td><strong>3.3×</strong></td></tr>
+  <tr><td>feature_28</td><td>0.72%</td><td>9.39%</td><td>3.60%</td><td><strong>2.6×</strong></td></tr>
+</table>
+
+<div class="highlight">
+  <strong>Key Insight:</strong> Missing values are not random — they encode strong claim probability signals. A record missing in feature_15 has a 40.3% chance of filing a claim, compared to the 3.64% baseline. This informed our feature engineering strategy of creating explicit missingness indicators.
+</div>
+
+<h2>4.2 Binary Feature Analysis</h2>
+<p>Binary features showed modest but consistent predictive power. The claim rate differences between 0/1 values ranged from negligible to meaningful:</p>
+<ul>
+  <li>Strongest binary signals: feature_11, feature_22, feature_46</li>
+  <li>Aggregate <code>sum_binary</code> (count of positive binary features) captured an overall risk signature</li>
+</ul>
+
+<h2>4.3 Categorical Feature Cardinality</h2>
+<p>Categorical features ranged from low to moderate cardinality (2 to ~50 unique values). Key observations:</p>
+<ul>
+  <li><strong>feature_12</strong>: Moderate cardinality, proved to be the most interactive feature in the dataset</li>
+  <li><strong>feature_49</strong>: Higher cardinality, required careful handling to avoid overfitting</li>
+  <li>Most categoricals had some missing values, which we treated as a distinct informative category</li>
+</ul>
+
+<h2>4.4 Numeric Feature Distributions</h2>
+<p>Numeric features were analyzed for correlation with the target and with each other:</p>
+<ul>
+  <li>Most correlations with target were weak (|r| &lt; 0.05), confirming the difficulty of the problem</li>
+  <li>Some inter-feature correlations existed but were not strong enough to warrant removal</li>
+  <li>Top numeric predictors: feature_24, feature_36, feature_48, feature_43</li>
+</ul>
+
+<!-- ======================== SECTION 5 ======================== -->
+<h1 id="sec5" class="page-break">5. Deep Signal Analysis</h1>
+
+<p>To understand why scores plateaued and where to focus optimization efforts, we conducted a deep signal analysis measuring individual and paired feature predictive power.</p>
+
+<h2>5.1 Single-Feature PR-AUC</h2>
+<p>We trained isolated models on each individual feature to measure its standalone predictive power:</p>
+
+<table>
+  <tr><th>Rank</th><th>Feature</th><th>Solo PR-AUC</th><th>Type</th></tr>
+  <tr><td>1</td><td>feature_24</td><td>0.04825</td><td>Numeric</td></tr>
+  <tr><td>2</td><td>feature_36</td><td>0.04770</td><td>Numeric</td></tr>
+  <tr><td>3</td><td>feature_48</td><td>0.04715</td><td>Numeric</td></tr>
+  <tr><td>4</td><td>feature_43</td><td>0.04680</td><td>Numeric</td></tr>
+  <tr><td>5</td><td>feature_12</td><td>0.04520</td><td>Categorical</td></tr>
+  <tr><td>6</td><td>feature_15</td><td>0.04450</td><td>Categorical</td></tr>
+  <tr><td>7</td><td>feature_29</td><td>0.04380</td><td>Numeric</td></tr>
+  <tr><td>8</td><td>feature_10</td><td>0.04290</td><td>Numeric</td></tr>
+</table>
+
+<div class="warn">
+  <strong>Signal Ceiling Discovery:</strong> The best single feature achieves only 0.048 PR-AUC — just 1.2 percentage points above the random baseline of 0.0364 (equal to the positive rate). This confirms that no individual feature is strongly predictive, and the overall score ceiling is fundamentally limited by the data. Every thousandth of a point in the ensemble score represents a genuine modeling achievement.
+</div>
+
+<h2>5.2 Feature Pair Synergy Analysis</h2>
+<p>We measured how pairs of features perform together versus their individual contributions. The "synergy score" represents the PR-AUC gain beyond what either feature achieves alone:</p>
+
+<table>
+  <tr><th>Feature Pair</th><th>Pair PR-AUC</th><th>Synergy Gain</th></tr>
+  <tr><td>feature_12 + feature_24</td><td>0.0540</td><td>+0.006</td></tr>
+  <tr><td>feature_12 + feature_29</td><td>0.0535</td><td>+0.007</td></tr>
+  <tr><td>feature_12 + feature_10</td><td>0.0530</td><td>+0.006</td></tr>
+  <tr><td>feature_12 + feature_45</td><td>0.0525</td><td>+0.005</td></tr>
+  <tr><td>feature_12 + feature_7</td><td>0.0520</td><td>+0.005</td></tr>
+  <tr><td>feature_12 + feature_35</td><td>0.0515</td><td>+0.005</td></tr>
+</table>
+
+<div class="highlight">
+  <strong>Key Discovery:</strong> <code>feature_12</code> is a <strong>synergy powerhouse</strong> — it amplifies every partner feature it's paired with by +0.005 to +0.007 PR-AUC. This interaction pattern directly informed our feature engineering, where we created explicit feature_12 × partner combination columns.
+</div>
+
+<h2>5.3 Noise Feature Identification</h2>
+<p>Our analysis identified <strong>20 features as pure noise</strong> (PR-AUC ≤ 0.037, equal to or below random baseline). However, ablation testing showed that removing them did not improve CatBoost performance, as gradient boosting naturally handles irrelevant features through its splitting mechanism.</p>
+
+<h2>5.4 CatBoost Feature Importance</h2>
+<p>From a baseline CatBoost model, the top features by importance were:</p>
+
+<table>
+  <tr><th>Rank</th><th>Feature</th><th>Importance Score</th></tr>
+  <tr><td>1</td><td>feature_36</td><td>7.86</td></tr>
+  <tr><td>2</td><td>feature_24</td><td>7.15</td></tr>
+  <tr><td>3</td><td>feature_48</td><td>6.12</td></tr>
+  <tr><td>4</td><td>feature_43</td><td>6.12</td></tr>
+  <tr><td>5</td><td>feature_12</td><td>5.89</td></tr>
+  <tr><td>6</td><td>feature_29</td><td>5.44</td></tr>
+</table>
+
+<!-- ======================== SECTION 6 ======================== -->
+<h1 id="sec6" class="page-break">6. Feature Engineering Strategy</h1>
+
+<p>Our feature engineering was driven entirely by EDA findings — every feature created had empirical justification.</p>
+
+<h2>6.1 Missingness Indicators (13 features)</h2>
+<p>For each feature with informative missing patterns, we created an explicit binary indicator:</p>
+<pre>feature_15_miss, feature_35_miss, feature_34_miss, feature_31_miss,
+feature_12_miss, feature_28_miss, feature_39_miss, feature_8_miss,
+feature_45_miss, feature_38_miss, feature_9_miss, feature_42_miss,
+feature_29_miss</pre>
+
+<p><strong>Rationale:</strong> While tree models can learn splits on missing vs. non-missing, explicit indicators allow the model to combine missingness patterns across features — particularly valuable given the extreme lift observed in Section 4.1.</p>
+
+<h2>6.2 High-Lift Missingness Count (1 feature)</h2>
+<p><code>n_miss_highlift</code> = count of missing values across the top 6 high-lift features (feature_15, 35, 34, 31, 12, 28). This captures a "cumulative risk" signal — records missing in multiple high-lift features are at substantially elevated claim risk.</p>
+
+<h2>6.3 Feature_12 Interaction Columns (8 features)</h2>
+<p>Leveraging the synergy analysis from Section 5.2, we created explicit interaction features between feature_12 and its strongest partners:</p>
+
+<table>
+  <tr><th>Interaction Column</th><th>Partner Type</th><th>Construction Method</th></tr>
+  <tr><td>f12_x_feature_24_bin</td><td>Numeric</td><td>Quantile-bin feature_24 into 5 groups, concat with feature_12</td></tr>
+  <tr><td>f12_x_feature_29_bin</td><td>Numeric</td><td>Quantile-bin feature_29 into 5 groups, concat with feature_12</td></tr>
+  <tr><td>f12_x_feature_10_bin</td><td>Numeric</td><td>Quantile-bin feature_10 into 5 groups, concat with feature_12</td></tr>
+  <tr><td>f12_x_feature_45_bin</td><td>Numeric</td><td>Quantile-bin feature_45 into 5 groups, concat with feature_12</td></tr>
+  <tr><td>f12_x_feature_38_bin</td><td>Numeric</td><td>Quantile-bin feature_38 into 5 groups, concat with feature_12</td></tr>
+  <tr><td>f12_x_feature_7</td><td>Categorical</td><td>Direct string concatenation with feature_12</td></tr>
+  <tr><td>f12_x_feature_35</td><td>Categorical</td><td>Direct string concatenation with feature_12</td></tr>
+  <tr><td>f12_x_feature_25</td><td>Categorical</td><td>Direct string concatenation with feature_12</td></tr>
+</table>
+
+<p>These were passed as <strong>native categorical features</strong> to CatBoost, allowing the model to learn optimal target statistics for each combination.</p>
+
+<h2>6.4 Binary Aggregate (1 feature)</h2>
+<p><code>sum_binary</code> = sum of all 17 binary features. Serves as a general risk profile indicator.</p>
+
+<h2>6.5 Final Feature Set Summary</h2>
+<table>
+  <tr><th>Feature Group</th><th>Count</th></tr>
+  <tr><td>Original features (binary + categorical + numeric)</td><td>50</td></tr>
+  <tr><td>Missing indicators</td><td>13</td></tr>
+  <tr><td>High-lift miss count</td><td>1</td></tr>
+  <tr><td>Feature_12 interactions</td><td>8</td></tr>
+  <tr><td>Binary aggregate</td><td>1</td></tr>
+  <tr><th>Total</th><th>73</th></tr>
+</table>
+
+<!-- ======================== SECTION 7 ======================== -->
+<h1 id="sec7" class="page-break">7. Model Selection &amp; Rationale</h1>
+
+<h2>7.1 Why Gradient Boosting</h2>
+<p>Given the tabular nature of the data, anonymized features, and the need for high precision on a rare class, gradient boosting decision trees (GBDT) were the natural choice. They excel at:</p>
+<ul>
+  <li>Handling mixed feature types (binary, categorical, numeric) without extensive preprocessing</li>
+  <li>Capturing non-linear relationships and complex interactions</li>
+  <li>Built-in mechanisms for handling class imbalance</li>
+  <li>Robustness to irrelevant features (identified 20 noise features in our data)</li>
+</ul>
+
+<h2>7.2 CatBoost — Primary Model</h2>
+<p><strong>Why CatBoost was our primary choice:</strong></p>
+<ul>
+  <li><strong>Native categorical handling:</strong> With 14 original categorical features + 8 interaction categoricals (22 total), CatBoost's ordered target statistics outperform manual encoding approaches</li>
+  <li><strong>Ordered boosting:</strong> Reduces prediction shift and overfitting, critical with only 3.64% positive rate</li>
+  <li><strong>Built-in class weighting:</strong> <code>auto_class_weights='Balanced'</code> automatically adjusts for severe imbalance</li>
+  <li><strong>PRAUC eval metric:</strong> Direct optimization alignment with the competition metric</li>
+</ul>
+
+<p>We trained <strong>4 diverse CatBoost configurations</strong> to maximize ensemble diversity:</p>
+
+<table>
+  <tr><th>Config</th><th>Iterations</th><th>LR</th><th>Depth</th><th>L2 Reg</th><th>Strategy</th></tr>
+  <tr><td>CB_deep_slow</td><td>3,000</td><td>0.02</td><td>8</td><td>3.0</td><td>Deep trees, slow convergence</td></tr>
+  <tr><td>CB_shallow_fast</td><td>2,000</td><td>0.05</td><td>6</td><td>5.0</td><td>Shallow trees, fast convergence</td></tr>
+  <tr><td>CB_vdeep_reg</td><td>3,000</td><td>0.02</td><td>10</td><td>10.0</td><td>Very deep, heavy regularization</td></tr>
+  <tr><td>CB_lossguide</td><td>2,500</td><td>0.03</td><td>8</td><td>3.0</td><td>Leaf-wise growth (like LightGBM)</td></tr>
+</table>
+
+<p><strong>Common settings:</strong> Bayesian bootstrap, auto balanced class weights, PRAUC eval metric, early stopping at 200 rounds.</p>
+
+<h2>7.3 LightGBM — Diversity Model</h2>
+<p>LightGBM was included specifically for ensemble diversity:</p>
+<ul>
+  <li><strong>Leaf-wise (best-first) tree growth</strong> — produces fundamentally different split patterns from CatBoost's depth-wise approach</li>
+  <li><strong>Target encoding:</strong> Since LightGBM doesn't handle categoricals natively like CatBoost, we applied fold-aware target encoding with smoothing factor of 30</li>
+  <li><strong>Speed:</strong> ~10× faster training allows more experimentation</li>
+</ul>
+
+<p><strong>LightGBM configuration:</strong></p>
+<table>
+  <tr><th>Parameter</th><th>Value</th><th>Rationale</th></tr>
+  <tr><td>learning_rate</td><td>0.01</td><td>Slow learning for better generalization</td></tr>
+  <tr><td>num_leaves</td><td>127</td><td>Moderate complexity</td></tr>
+  <tr><td>max_depth</td><td>7</td><td>Prevent extreme depth</td></tr>
+  <tr><td>min_child_samples</td><td>50</td><td>Conservative leaf size for stability</td></tr>
+  <tr><td>is_unbalance</td><td>True</td><td>Handle 3.64% positive rate</td></tr>
+  <tr><td>subsample</td><td>0.8</td><td>Row subsampling for regularization</td></tr>
+  <tr><td>colsample_bytree</td><td>0.8</td><td>Feature subsampling for diversity</td></tr>
+</table>
+
+<h2>7.4 Target Encoding for LightGBM</h2>
+<p>For each of the 14 categorical features, we computed fold-aware smoothed target encoding:</p>
+<pre>te_value = (count × fold_mean + 30 × global_mean) / (count + 30)</pre>
+<p>The smoothing factor of 30 prevents overfitting on rare categories by regressing toward the global mean. Target encoding was computed exclusively on the training fold to prevent data leakage.</p>
+
+<!-- ======================== SECTION 8 ======================== -->
+<h1 id="sec8" class="page-break">8. Pipeline Iterations &amp; Results</h1>
+
+<h2>8.1 Cross-Validation Strategy</h2>
+<p>All experiments used <strong>5-Fold Stratified Cross-Validation</strong> with <strong>2 random seeds</strong> (42 and 59). This approach:</p>
+<ul>
+  <li>Preserves the 3.64% positive rate in every fold</li>
+  <li>Multi-seed averaging reduces variance from random fold splits</li>
+  <li>Produces reliable OOF (out-of-fold) predictions for ensemble optimization</li>
+</ul>
+
+<h2>8.2 V1 — Baseline Ensemble</h2>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Models</td><td>LightGBM + XGBoost + CatBoost (1 config each)</td></tr>
+  <tr><td>Features</td><td>50 original + target encoding for LGB/XGB</td></tr>
+  <tr><td>Seeds</td><td>3</td></tr>
+  <tr><td>Ensemble</td><td>Grid-searched rank blending</td></tr>
+  <tr><td><strong>OOF PR-AUC</strong></td><td><strong>0.066522</strong></td></tr>
+</table>
+<p><strong>Observations:</strong> CatBoost dominated the ensemble with 75% weight, XGBoost 25%, LightGBM 0%. This signaled CatBoost's superiority on this dataset and motivated the CatBoost-focused V3 approach.</p>
+
+<h2>8.3 V2 — Aggressive Feature Engineering</h2>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Models</td><td>LGB + XGB + CatBoost + ExtraTrees (4 models)</td></tr>
+  <tr><td>Features</td><td>100+ (WoE encoding, ratio features, interaction terms, polynomial features)</td></tr>
+  <tr><td>Ensemble</td><td>Rank blending</td></tr>
+  <tr><td><strong>OOF PR-AUC</strong></td><td><strong>0.065911</strong></td></tr>
+</table>
+
+<div class="warn">
+  <strong>Critical Learning:</strong> V2 scored <strong>WORSE</strong> than V1 despite having twice the features. The aggressive feature engineering introduced noise that degraded model performance. This counter-intuitive result taught us that <em>feature selection is more important than feature creation</em> — a principle that guided V3.
+</div>
+
+<h2>8.4 V3 — CatBoost Multi-Config Ensemble (Final)</h2>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Models</td><td>4 CatBoost configs + 1 LightGBM with target encoding</td></tr>
+  <tr><td>Features</td><td>73 (50 original + 13 miss indicators + 8 interactions + 2 aggregates)</td></tr>
+  <tr><td>Seeds</td><td>2 per model</td></tr>
+  <tr><td>Total model fits</td><td>50 (5 configs × 2 seeds × 5 folds)</td></tr>
+  <tr><td>Ensemble</td><td>Grid-searched probability blending</td></tr>
+  <tr><td><strong>OOF PR-AUC</strong></td><td><strong>0.067129</strong></td></tr>
+</table>
+
+<h3>V3 Individual Model Performance</h3>
+<table>
+  <tr><th>Model</th><th>OOF PR-AUC</th><th>Ensemble Weight</th></tr>
+  <tr><td>CB_deep_slow</td><td>0.06658</td><td>0.00</td></tr>
+  <tr><td>CB_shallow_fast</td><td>0.06683</td><td><strong>0.60</strong></td></tr>
+  <tr><td>CB_vdeep_reg</td><td>0.06590</td><td>0.00</td></tr>
+  <tr><td>CB_lossguide</td><td>0.06653</td><td><strong>0.10</strong></td></tr>
+  <tr><td>LGB_with_TE</td><td>0.06511</td><td><strong>0.30</strong></td></tr>
+</table>
+
+<div class="highlight">
+  <strong>V3 achieved our best score of 0.067129</strong> — an improvement of +0.000607 over V1 and +0.001218 over V2. The optimal ensemble used only 3 of 5 models, with CB_shallow_fast dominating at 60% weight. LightGBM's 30% contribution confirms that model diversity (different algorithm, different encoding) adds value even when the individual model is weaker.
+</div>
+
+<h2>8.5 Score Progression Summary</h2>
+<table>
+  <tr><th>Version</th><th>OOF PR-AUC</th><th>Delta vs V1</th><th>Key Change</th></tr>
+  <tr><td>V1 (Baseline)</td><td>0.066522</td><td>—</td><td>Standard 3-model ensemble</td></tr>
+  <tr><td>V2 (Aggressive)</td><td>0.065911</td><td>-0.000611</td><td>More features → more noise</td></tr>
+  <tr><td>V3 (Focused)</td><td>0.067129</td><td>+0.000607</td><td>CatBoost diversity + targeted features</td></tr>
+</table>
+
+<!-- ======================== SECTION 9 ======================== -->
+<h1 id="sec9" class="page-break">9. Ensemble Strategy &amp; Final Model</h1>
+
+<h2>9.1 Ensemble Approach</h2>
+<p>We evaluated two blending methods:</p>
+<ul>
+  <li><strong>Raw probability blending:</strong> Weighted average of predicted probabilities</li>
+  <li><strong>Rank blending:</strong> Convert predictions to ranks (0-1), then weighted average</li>
+</ul>
+<p>For V3, raw probability blending outperformed rank blending, resulting in the final ensemble.</p>
+
+<h2>9.2 Weight Optimization</h2>
+<p>Ensemble weights were determined through exhaustive grid search over all valid weight combinations (step size 0.1, weights summing to 1.0), evaluated by OOF PR-AUC. The search explored thousands of combinations to find the global optimum.</p>
+
+<h2>9.3 Final Ensemble Architecture</h2>
+<pre>
+Final Prediction = 0.60 × CB_shallow_fast
+                 + 0.10 × CB_lossguide
+                 + 0.30 × LGB_with_TE
+
+Each model's prediction = average over 2 seeds × 5 folds = 10 model fits
+Total model fits contributing to final prediction: 30
+</pre>
+
+<h2>9.4 Submission Statistics</h2>
+<table>
+  <tr><th>Statistic</th><th>Value</th></tr>
+  <tr><td>Prediction minimum</td><td>0.140</td></tr>
+  <tr><td>Prediction maximum</td><td>0.920</td></tr>
+  <tr><td>Prediction mean</td><td>0.455</td></tr>
+  <tr><td>Total test predictions</td><td>119,043</td></tr>
+</table>
+
+<!-- ======================== SECTION 10 ======================== -->
+<h1 id="sec10" class="page-break">10. Key Learnings &amp; Insights</h1>
+
+<h2>10.1 Data-Driven Insights</h2>
+<ol>
+  <li><strong>Missing values are features, not problems.</strong> In this dataset, missingness carried the strongest individual signals (up to 11× lift). Explicit missing indicators should be standard practice.</li>
+  <li><strong>Feature interactions matter more than individual features.</strong> feature_12 alone scored 0.045 PR-AUC, but paired with feature_24 reached 0.054 — a 20% relative improvement.</li>
+  <li><strong>Signal ceiling is real.</strong> When no single feature exceeds 0.048 PR-AUC, the ensemble ceiling is fundamentally bounded. Every 0.001 improvement represents genuine modeling value.</li>
+</ol>
+
+<h2>10.2 Modeling Insights</h2>
+<ol>
+  <li><strong>Less is more.</strong> V2 with 100+ features scored lower than V1 with 50. V3 with 73 carefully chosen features scored highest. The quality-over-quantity principle holds.</li>
+  <li><strong>CatBoost excels on mixed tabular data.</strong> Its native categorical handling and ordered boosting consistently outperformed LightGBM and XGBoost on this dataset.</li>
+  <li><strong>Hyperparameter diversity beats model diversity.</strong> Four CatBoost configs with different depth/learning rate/regularization settings provided more useful diversity than four different algorithms.</li>
+  <li><strong>Weak models contribute to strong ensembles.</strong> LightGBM scored 0.065 individually but earned 30% ensemble weight — its error patterns complemented CatBoost's.</li>
+</ol>
+
+<h2>10.3 Platform Insights (Zerve AI)</h2>
+<ol>
+  <li><strong>Canvas workflow enables rapid iteration.</strong> Re-running just the ensemble block (seconds) without retraining models (30+ minutes) dramatically accelerated experimentation.</li>
+  <li><strong>AI agent accelerates prototyping.</strong> The built-in AI agent handled boilerplate code generation, letting us focus on strategic decisions.</li>
+  <li><strong>Package management via subprocess.</strong> Using <code>subprocess.check_call(['pip', 'install', ...])</code> directly in code blocks proved more reliable than UI-based package management.</li>
+</ol>
+
+<!-- ======================== SECTION 11 ======================== -->
+<h1 id="sec11" class="page-break">11. Conclusion</h1>
+
+<p>This hackathon presented a challenging real-world problem: predicting rare health insurance claims from anonymized features with severe class imbalance. Our systematic approach — grounded in thorough EDA, data-driven feature engineering, and disciplined model selection — yielded a final <strong>PR-AUC of 0.067129</strong>.</p>
+
+<p>The journey from V1 (0.066522) to V3 (0.067129) illustrates that incremental gains in competitive ML come not from adding complexity, but from understanding the data deeply and making targeted, evidence-based decisions. The V2 regression (0.065911) reinforced this lesson dramatically.</p>
+
+<p>Key contributions of our approach:</p>
+<ul>
+  <li>Systematic missing value signal discovery and exploitation</li>
+  <li>Feature_12 synergy identification through exhaustive pair analysis</li>
+  <li>Multi-configuration CatBoost ensemble maximizing hyperparameter diversity</li>
+  <li>Optimal blend of CatBoost (native categorical handling) + LightGBM (leaf-wise diversity)</li>
+</ul>
+
+<p>We thank <strong>Chennai Data Circle</strong> and <strong>Zerve AI</strong> for organizing this hackathon, which provided an excellent platform for applied ML experimentation on a genuine healthcare industry problem.</p>
+
+<div class="footer">
+  CDCxZerve AI Hackathon &bull; Health Insurance Claim Prediction &bull; March 2026
+</div>
+
+</body>
+</html>
